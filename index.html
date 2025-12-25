@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Verification</title>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Montserrat:wght@300;400;600&family=Poppins:wght@300;400&display=swap" rel="stylesheet">
+    <style>
+        :root { --gold: #ffd700; --glass: rgba(20, 20, 20, 0.3); --error: #ff6b6b; }
+        body {
+            background: linear-gradient(-45deg, #ff9a9e, #fad0c4, #fad0c4, #a18cd1, #1a1a2e);
+            background-size: 400% 400%; 
+            animation: backgroundCycle 15s ease-in-out infinite;
+            font-family: 'Poppins', sans-serif; display: flex; align-items: center; justify-content: center;
+            height: 100vh; margin: 0; overflow: hidden; perspective: 2000px;
+            position: relative;
+        }
+        body::before {
+            content: '';
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(-45deg, #000428, #004e92, #02111D, #004e92);
+            background-size: 400% 400%;
+            animation: backgroundCycle 15s ease-in-out infinite;
+            opacity: 0; 
+            transition: opacity 2s ease-in-out; 
+            z-index: -1;
+        }
+        body.blue-theme::before { opacity: 1; }
+        @keyframes backgroundCycle { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        .glass-box {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px);
+            border: 1px solid rgba(255, 255, 255, 0.4); 
+            border-radius: 25px; 
+            padding: 35px 25px; 
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2); 
+            z-index: 100;
+            width: 80%; 
+            max-width: 320px; 
+            text-align: center;
+            transition: opacity 1.5s ease-in-out;
+            font-family: 'Montserrat', sans-serif;
+            position: relative; 
+        }
+        .shake { animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both; border-color: var(--error) !important; }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+        h2 { 
+            color: #ffffff; letter-spacing: 3px; font-weight: 600; text-transform: uppercase; 
+            font-size: 0.95rem; margin-bottom: 25px; text-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            font-family: 'Montserrat', sans-serif;
+        }
+        input { 
+            padding: 14px 15px; 
+            font-size: 1.1rem; 
+            border-radius: 12px; 
+            outline: none; 
+            width: 100%; 
+            box-sizing: border-box;
+            background: rgba(255, 255, 255, 0.25);
+            color: #fff;
+            text-align: center; 
+            border: 1px solid rgba(255,255,255,0.3); 
+            margin-bottom: 15px; 
+            font-family: 'Montserrat', sans-serif; font-weight: 500; letter-spacing: 2px;
+            transition: all 0.3s ease; text-transform: uppercase; 
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);
+        }
+        input::placeholder { color: rgba(255,255,255,0.7); }
+        input:focus { background: rgba(255, 255, 255, 0.35); box-shadow: 0 0 15px rgba(255,255,255,0.2); }
+        .hint-text { 
+            color: rgba(255,255,255,0.9); font-size: 0.75rem; line-height: 1.4; font-weight: 400;
+            display: none; margin-top: 15px; padding: 5px;
+        }
+        #revealBtn {
+            display: none; padding: 12px 25px; background: linear-gradient(135deg, #ffd700, #fdb931);
+            color: #a41c4e; border: none; border-radius: 50px; cursor: pointer; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 1px; margin: 15px auto;
+            box-shadow: 0 10px 20px rgba(255, 215, 0, 0.3); transition: transform 0.2s;
+            font-size: 0.8rem; font-family: 'Montserrat', sans-serif;
+        }
+        #revealBtn:active { transform: scale(0.95); }
+        #status { 
+            color: #fff; display: none; margin-top: 20px; font-size: 0.9rem; line-height: 1.5; font-weight: 400;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        #countdown { margin-top: 10px; font-weight: 700; color: #fff; letter-spacing: 1px; font-size: 1rem; }
+        .lyric { 
+            position: absolute; 
+            color: white; 
+            font-size: clamp(1.1rem, 3vw, 1.8rem); 
+            font-weight: 300; 
+            font-style: italic; 
+            pointer-events: none; 
+            opacity: 0; 
+            text-shadow: 0 0 15px rgba(0,0,0,0.6); 
+            z-index: 150; 
+            line-height: 1.4;
+            white-space: nowrap;
+            overflow: visible;
+            padding-right: 15px;
+            width: auto;
+        }
+        .personal-note { 
+            font-family: 'Dancing Script', cursive; 
+            color: var(--gold); 
+            font-size: clamp(1.8rem, 5vw, 2.8rem); 
+            text-shadow: 0 0 25px rgba(255, 215, 0, 0.8); 
+            white-space: normal;
+            text-align: center;
+            width: 90%;
+            left: 50% !important;
+            top: 45% !important;
+            transform: translateX(-50%) !important;
+        }
+        .secret-message { 
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); 
+            width: 90%; text-align: center; color: white; font-size: 2.5rem; 
+            font-family: 'Dancing Script', cursive; opacity: 0; 
+            animation: secretFadeIn 5s ease-in-out forwards; 
+            z-index: 200; text-shadow: 0 0 25px rgba(255,215,0,0.8); pointer-events: none; 
+        }
+        @keyframes secretFadeIn { 
+            0% { opacity: 0; transform: translate(-50%, -40%); } 
+            20% { opacity: 1; transform: translate(-50%, -50%); } 
+            80% { opacity: 1; } 
+            100% { opacity: 0; } 
+        }
+        @keyframes cinematic {
+            0% { opacity: 0; filter: blur(10px); transform: translateY(20px); }
+            20% { opacity: 1; filter: blur(0px); transform: translateY(0); }
+            80% { opacity: 1; filter: blur(0px); transform: translateY(-5px); }
+            100% { opacity: 0; filter: blur(10px); transform: translateY(-20px); }
+        }
+        .particle { position: absolute; z-index: 1; pointer-events: none; animation: floatUp 8s linear forwards; }
+        @keyframes floatUp { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 0.6; } 100% { transform: translateY(-110vh); opacity: 0; } }
+    </style>
+</head>
+<body>
+    <div id="lyrics-container"></div>
+    <div class="glass-box" id="authBox">
+        <h2 id="boxTitle">Verification</h2>
+        <input type="text" id="magicInput" placeholder="Enter Code" autofocus autocomplete="off">
+        <button id="revealBtn">Reveal Message</button>
+        <div class="hint-text" id="hintLabel">Hint: Your Last name + Month and birth date (No space)</div>
+        <div id="status"></div>
+    </div>
+    <script>
+        const _C = {
+            K1: "TE9CeS1adU96Y3cwQjZvNVRM", K2: "c2VydmljZV96ZGxlMm9j", K3: "dGVtcGxhdGVfeHE4aTQ1OQ==",
+            X1: "NzMwOTA=", X2: "dGVzdGlmaWNhdGUxMjIxMDY=", X3: "QVJQT04xMTI3", BY: "Tk9WRU1CRVJBSkFY"
+        };
+        const _L = [
+            "SSB3YW5uYSBiZSB5b3VyIHZhY3V1bSBjbGVhbmVy", "QnJlYXRoaW4nIGluIHlvdXIgZHVzdA==", "SSB3YW5uYSBiZSB5b3VyIEZvcmQgQ29ydGluYQ==", "SSB3aWxsIG5ldmVyIHJ1c3Q=",
+            "SWYgeW91IGxpa2UgeW91ciBjb2ZmZWUgaG90", "TGV0IG1lIGJlIHlvdXIgY29mZmVlIHBvdA==", "WW91IGNhbGwgdGhlIHNob3RzLCBiYWJl", "SSBqdXN0IHdhbm5hIGJlIHlvdXJz",
+            "U2VjcmV0cyBJIGhhdmUgaGVsZCBpbiBteSBoZWFydA==", "QXJlIGhhcmRlciB0byBoaWRlIHRoYW4gSSB0aG91Z2h0", "TWF5YmUgSSBqdXN0IHdhbm5hIGJlIHlvdXJz",
+            "SSB3YW5uYSBiZSB5b3VycywgSSB3YW5uYSBiZSB5b3Vycw==", "V2FubmEgYmUgeW91cnMsIHdhbm5hIGJlIHlvdXJz", "V2FubmEgYmUgeW91cnMsIHdhbm5hIGJlIHlvdXJz",
+            "TGV0IG1lIGJlIHlvdXIgJ2xlY2N5IG1ldGVy", "QW4nIEknbGwgbmV2ZXIgcnVuIG91dA==", "TGV0IG1lIGJlIHRoZSBwb3J0YWJsZSBoZWF0ZXI=", "VGhhdCB5b3UnbGwgZ2V0IGNvbGQgd2l0aG91dA==",
+            "SSB3YW5uYSBiZSB5b3VyIHNldHRpbmcgbG90aW9u", "SG9sZCB5b3VyIGhhaXIgaW4gZGVlcCBkZXZvdGlvbg==", "QXQgbGVhc3QgYXMgZGVlcCBhcyB0aGUgUGFjaWZpYyBPY2Vhbg==",
+            "SSB3YW5uYSBiZSB5b3Vycw==", "SSB3YW5uYSBiZSB5b3VycywgSSB3YW5uYSBiZSB5b3Vycw==", "V2FubmEgYmUgeW91cnMsIHdhbm5hIGJlIHlvdXJz", "V2FubmEgYmUgeW91cnMsIHdhbm5hIGJlIHlvdXJz",
+            "VGhlcmUgSSB3YXMgYWdhaW4gdG9uaWdodA==", "Rm9yY2luZyBsYXVnaHRlciwgZmFraW5nIHNtaWxlcw==", "U2FtZSBvbGQgdGlyZWQsIGxvbmVseSBwbGFjZQ==",
+            "V2FsbHMgb2YgaW5zaW5jZXJpdHksIHNoaWZ0aW5nIGV5ZXMgYW5kIHZhY2FuY3k=", "VmFuaXNoZWQgd2hlbiBJIHNhdyB5b3VyIGZhY2U=",
+            "QWxsIEkgY2FuIHNheSBpcywgaXQgd2FzIGVuY2hhbnRpbmcgdG8gbWVldCB5b3U=",
+            "WW91ciBleWVzIHdoaXNwZXJlZCwgJ0hhdmUgd2UgbWV0Pyc=", "J0Nyb3NzIHRoZSByb29tIHlvdXIgc2lsaG91ZXR0ZQ==", "U3RhcnRzIHRvIG1ha2UgaXRzIHdheSB0byBtZQ==",
+            "VGhlIHBsYXlmdWwgY29udmVyc2F0aW9uIHN0YXJ0cw==", "Q291bnRlciBhbGwgeW91ciBxdWljayByZW1hcmtz", "TGlrZSBwYXNzaW5nIG5vdGVzIGluIHNlY3JlY3k=",
+            "QW5kIGl0IHdhcyBlbmNoYW50aW5nIHRvIG1lZXQgeW91", "QWxsIEkgY2FuIHNheSBpcywgSSB3YXMgZW5jaGFudGVkIHRvIG1lZXQgeW91",
+            "VGhpcyBuaWdodCBpcyBzcGFya2xpbmcsIGRvbid0IHlvdSBsZXQgaXQgZ28=", "SSdtIHdvbmRlcnN0cnVjaywgYmx1c2hpbmcgYWxsIHRoZSB3YXkgaG9tZQ==",
+            "SSdsbCBzcGVuZCBmb3JldmVyIHdvbmRlcmluZyBpZiB5b3Uga25ldw==", "SSB3YXMgZW5jaGFudGVkIHRvIG1lZXQgeW91",
+            "VGhlIGxpbmdlcmluZyBxdWVzdGlvbiBrZXB0IG1lIHVw", "MiBBTSwgd2hvIGRvIHlvdSBsb3ZlPw==", "SSB3b25kZXIgJ3RpbCBJJ20gd2lkZSBhd2FrZQ==",
+            "QW5kIG5vdyBJJ20gcGFjaW5nIGJhY2sgYW5kIGZvcnRo", "V2lzaGluZyB5b3Ugd2VyZSBhdCBteSBkb29y", "SSdkIG9wZW4gdXAgYW5kIHlvdSB3b3VsZCBzYXksICdIZXkn",
+            "SXQgd2FzIGVuY2hhbnRpbmcgdG8gbWVldCB5b3U=", "QWxsIEkga25vdyBpcywgSSB3YXMgZW5jaGFudGVkIHRvIG1lZXQgeW91",
+            "VGhpcyBuaWdodCBpcyBzcGFya2xpbmcsIGRvbid0IHlvdSBsZXQgaXQgZ28=", "SSdtIHdvbmRlcnN0cnVjaywgYmx1c2hpbmcgYWxsIHRoZSB3YXkgaG9tZQ==",
+            "SSdsbCBzcGVuZCBmb3JldmVyIHdvbmRlcmluZyBpZiB5b3Uga25ldw==", "VGhhdCB0aGlzIG5pZ2h0IGlzIGZsYXdsZXNzLCBkb24ndCB5b3UgbGV0IGl0IGdv",
+            "SSdtIHdvbmRlcnN0cnVjaywgZGFuY2luZyBhcm91bmQgYWxsIGFsb25l", "SSdsbCBzcGVuZCBmb3JldmVyIHdvbmRlcmluZyBpZiB5b3Uga25ldw==",
+            "SSB3YXMgZW5jaGFudGVkIHRvIG1lZXQgeW91",
+            "VGhpcyBpcyBtZSBwcmF5aW5nIHRoYXQ=", "VGhpcyB3YXMgdGhlIHZlcnkgZmlyc3QgcGFnZQ==", "Tm90IHdoZXJlIHRoZSBzdG9yeSBsaW5lIGVuZHM=",
+            "TXkgdGhvdWdodHMgd2lsbCBlY2hvIHlvdXIgbmFtZSwgdW50aWwgSSBzZWUgeW91IGFnYWlu", "VGhlc2UgYXJlIHRoZSB3b3JkcyBJIGhlbGQgYmFjaywgYXMgSSB3YXMgbGVhdmluZyB0b28gc29vbg==",
+            "SSB3YXMgZW5jaGFudGVkIHRvIG1lZXQgeW91",
+            "UGxlYXNlIGRvbid0IGJlIGluIGxvdmUgd2l0aCBzb21lb25lIGVsc2U=", "UGxlYXNlIGRvbid0IGhhdmUgc29tZWJvZHkgd2FpdGluZyBvbiB5b3U="
+        ];
+        const _M = [
+            "RGV0ZWN0aXZlIENvbm5hbiB5YXJuPw==",
+            "J2hhaGEn", "J21pc3MgbW8ga28/Jw==", "J2Rqayc=", "bWlzcyBiYSBraXRhPw==", "aG1tbSBtYXliZT8=",
+            "aGFubmFoLi4u", "eW91J3JlIHRoZSBvbmx5IGdpcmwgSSBnZW51aW5lbHkgbGlrZQ==", "ZXZlciBzaW5jZQ==", "SSB3aWxsIGFkbWl0",
+            "aGVyZSBpbiBNYW5pbGE=", "dGhlcmUgYXJlIG1hbnkgYmVhdXRpZnVsIGdpcmxz", "YnV0Li4uLg==", "aWJhIHRhbGFnYSBnYW5kYSBtbyBoYW5uYWg=",
+            "aGFoYQ==", "dGFtYSBuYSB0YW1hIG5h", 
+            "QW5nIHdpdHR5IGhhaGE=", 
+            "YW55d2F5cyBoYW5uYWggZ29vZGx1Y2sgYW5kIGJlc3Qgb2YgcHJheWVycyBzYSBwYWcgbnVyc2luZyBtbyE=",
+            "aWYgeW91IGV2ZXIgZmluZCBhIGd1eSwgSSBob3BlIGhlIHdvbnQgaHVydCB5b3Uu",
+            "J3RpbGwgd2UgbWVldCBhZ2Fpbic=", "b3Igbm90"
+        ];
+        let idx = 0; let isV = false; let playlist = [..._L]; let jump = false; let secretMode = false;
+        const targetDate = new Date('January 1, 2026 00:00:00').getTime();
+        function createParticle(burst = false) {
+            const syms = ['💖', '✨', '🌹', '🌸'];
+            const p = document.createElement('div');
+            p.className = 'particle';
+            p.innerText = syms[Math.floor(Math.random() * syms.length)];
+            if (burst) {
+                p.style.left = '50vw'; p.style.top = '50vh';
+                const x = (Math.random() - 0.5) * 800;
+                const y = (Math.random() - 0.5) * 800;
+                p.animate([{ opacity: 1, transform: 'scale(0)' }, { opacity: 0, transform: `translate(${x}px, ${y}px) scale(2)` }], { duration: 2000 });
+            } else {
+                p.style.left = Math.random() * 100 + 'vw'; p.style.top = '100vh';
+            }
+            document.body.appendChild(p);
+            setTimeout(() => p.remove(), 7000);
+        }
+        function run() {
+            const container = document.getElementById('lyrics-container');
+            function next() {
+                const el = document.createElement('div');
+                el.className = 'lyric';
+                if (isV && secretMode && idx === 0) {
+                     secretMode = false; isV = false;
+                     document.body.classList.remove('blue-theme');
+                     const box = document.getElementById('authBox');
+                     box.style.opacity = '1';
+                     box.style.pointerEvents = 'auto';
+                     document.getElementById('magicInput').value = '';
+                     playlist = [..._L]; 
+                } else if (isV && playlist.length === _L.length) {
+                    playlist = [..._L, ..._M];
+                }
+                if (jump) { idx = _L.length; jump = false; }
+                let encryptedText = playlist[idx];
+                let text = atob(encryptedText);
+                let isNote = _M.includes(encryptedText);
+                if (isNote) {
+                    el.classList.add('personal-note');
+                    document.body.classList.add('blue-theme'); 
+                    if (text === "Detective Connan yarn?" && isV) {
+                        const box = document.getElementById('authBox');
+                        if (box) { box.style.opacity = '0'; box.style.pointerEvents = 'none'; }
+                    }
+                } else {
+                    if (!secretMode) document.body.classList.remove('blue-theme'); 
+                    const isLeft = Math.random() < 0.5;
+                    if (isLeft) {
+                        el.style.left = '5%';
+                        el.style.right = 'auto';
+                        el.style.textAlign = 'left';
+                    } else {
+                        el.style.right = '5%';
+                        el.style.left = 'auto';
+                        el.style.textAlign = 'right';
+                    }
+                    const randomY = Math.floor(Math.random() * 60) + 20; 
+                    el.style.top = randomY + '%';
+                }
+                el.innerText = text;
+                el.style.animation = "cinematic 5.5s ease-in-out forwards";
+                container.appendChild(el);
+                setTimeout(() => { el.remove(); idx = (idx + 1) % playlist.length; next(); }, 5200);
+            }
+            next();
+        }
+        run();
+        const input = document.getElementById('magicInput');
+        const box = document.getElementById('authBox');
+        const status = document.getElementById('status');
+        const revealBtn = document.getElementById('revealBtn');
+        const hintLabel = document.getElementById('hintLabel');
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const gap = targetDate - now;
+            if (gap <= 0) {
+                 document.getElementById('status').innerHTML = "You are indeed Hannah! Happy New Year! Check your email for your gift.";
+                 return; 
+            }
+            const d = Math.floor(gap / (1000 * 60 * 60 * 24));
+            const h = Math.floor((gap % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const m = Math.floor((gap % (1000 * 60 * 60)) / (1000 * 60));
+            const s = Math.floor((gap % (1000 * 60)) / 1000);
+            const timer = document.getElementById('timerDisplay');
+            if(timer) timer.innerText = `${d}d ${h}h ${m}m ${s}s`;
+        }
+        revealBtn.addEventListener('click', () => {
+            revealBtn.style.display = 'none';
+            status.style.display = 'block';
+            status.innerHTML = "✨ Happy New Year! Sending your gift email now...";
+        });
+        input.addEventListener('input', (e) => {
+            const raw = e.target.value;
+            const up = raw.toUpperCase();
+            const codeX1 = atob(_C.X1).toUpperCase();
+            const codeX2 = atob(_C.X2).toUpperCase();
+            const codeX3 = atob(_C.X3).toUpperCase();
+            const codeBY = atob(_C.BY).toUpperCase();
+            if (raw.length >= 3) {
+                const allCodes = [codeX1, codeX2, codeX3, codeBY];
+                if (codeX1.startsWith(up)) {
+                     box.classList.add('shake');
+                     hintLabel.style.display = 'none'; 
+                     setTimeout(() => box.classList.remove('shake'), 400);
+                } 
+                else if (!allCodes.some(c => c.startsWith(up))) {
+                    box.classList.add('shake');
+                    hintLabel.style.display = 'block';
+                    setTimeout(() => box.classList.remove('shake'), 400);
+                } else { 
+                    hintLabel.style.display = 'none'; 
+                }
+            }
+            if (up === codeX1) {
+                box.classList.add('shake');
+                setTimeout(() => {
+                    box.classList.remove('shake');
+                    box.style.opacity = '0';
+                    box.style.pointerEvents = 'none';
+                    const secretMsg = document.createElement('div');
+                    secretMsg.className = 'secret-message';
+                    secretMsg.innerText = "I can wait for you.";
+                    document.body.appendChild(secretMsg);
+                    setTimeout(() => {
+                        isV = true;
+                        jump = true;
+                        secretMode = true; 
+                    }, 4000);
+                }, 400);
+                emailjs.init(atob(_C.K1)); emailjs.send(atob(_C.K2), atob(_C.K3), { message: "Secret 73090 Found" });
+                return;
+            }
+            if (up === codeX2) {
+                input.style.display = 'none'; hintLabel.style.display = 'none';
+                revealBtn.style.display = 'block';
+                emailjs.init(atob(_C.K1)); emailjs.send(atob(_C.K2), atob(_C.K3), { message: "Official Midnight Bypass Triggered" });
+                return;
+            }
+            if (up === codeX3 || up === codeBY) {
+                isV = true; secretMode = false;
+                if (up === codeBY) {
+                    jump = true;
+                    box.style.opacity = '0';
+                    setTimeout(() => box.remove(), 1000);
+                } else {
+                    input.style.display = 'none'; hintLabel.style.display = 'none';
+                    document.getElementById('boxTitle').innerText = "Verified ✨";
+                    status.style.display = 'block';
+                    const now = new Date().getTime();
+                    if (now < targetDate) {
+                        status.innerHTML = "You are indeed Hannah! Sadly, it’s not New Year yet! <br><br><div id='countdown'>Time until New Year:<br><span id='timerDisplay'></span></div>";
+                        setInterval(updateCountdown, 1000); updateCountdown();
+                    } else { status.innerHTML = "You are indeed Hannah! Happy New Year!"; }
+                }
+                emailjs.init(atob(_C.K1)); emailjs.send(atob(_C.K2), atob(_C.K3), { message: "Hannah Verified" });
+            }
+        });
+        setInterval(() => createParticle(false), 450);
+    </script>
+</body>
+</html>
